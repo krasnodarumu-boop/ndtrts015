@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Анализатор протоколов | Анализ безопасности зерна ТР ТС 015/2011</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(145deg, #eef2f7 0%, #d9e2ec 100%);
+            font-family: 'Inter', sans-serif;
+            color: #1a2c3e;
+            padding: 1rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 1.8rem;
+        }
+
+        .header-content {
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e5a3b, #2b7a4b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        h1 i {
+            background: none;
+            color: #2b7a4b;
+            font-size: 1.9rem;
+        }
+
+        .subtitle {
+            color: #4a627a;
+            margin-top: 0.5rem;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 2rem;
+            margin-top: 1.2rem;
+            flex-wrap: wrap;
+        }
+
+        .header-stat {
+            background: rgba(43, 122, 75, 0.1);
+            border-radius: 2rem;
+            padding: 0.4rem 1rem;
+            display: flex;
+            align-items: baseline;
+            gap: 0.5rem;
+        }
+
+        .stat-number {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: #1e5a3b;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-weight: 500;
+            color: #2c4b35;
+            font-size: 0.85rem;
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 1.5rem;
+            border: 1px solid rgba(255,255,255,0.6);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+        }
+
+        .controls-panel {
+            padding: 1.2rem 1.5rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .controls-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 1.2rem;
+        }
+
+        .controls-header h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #1e3a2f;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .reset-btn {
+            background: rgba(0,0,0,0.05);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            font-size: 0.85rem;
+            color: #2c5a3e;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .reset-btn:hover {
+            background: #1e5a3b;
+            color: white;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .control-group label {
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #3e6b4c;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .modern-select {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border-radius: 1.2rem;
+            border: 1px solid #cad5e0;
+            background: white;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+
+        .modern-select:focus {
+            outline: none;
+            border-color: #2b7a4b;
+            box-shadow: 0 0 0 3px rgba(43,122,75,0.2);
+        }
+
+        .search-section {
+            margin: 1rem 0 1rem 0;
+        }
+
+        .search-box-wrapper {
+            position: relative;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c8b6e;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 0.9rem 2.5rem 0.9rem 2.8rem;
+            border-radius: 3rem;
+            border: 1px solid #d0dfd0;
+            background: white;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+
+        .clear-search {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #8faa9b;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: none;
+        }
+
+        .filters-section {
+            margin-top: 1rem;
+            border-top: 1px solid rgba(0,0,0,0.05);
+            padding-top: 1rem;
+        }
+
+        .filters-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #2f5e44;
+        }
+
+        .toggle-filters {
+            background: none;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            color: #2f5e44;
+            transition: transform 0.2s;
+        }
+
+        .toggle-filters:hover {
+            transform: scale(1.1);
+        }
+
+        .filters-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            transition: all 0.2s;
+            max-height: 500px;
+            overflow-y: auto;
+            padding-bottom: 0.5rem;
+        }
+
+        .filters-grid.collapsed {
+            display: none;
+        }
+
+        .filter-chip {
+            display: inline-flex;
+            align-items: center;
+            cursor: pointer;
+            background: #f1f5f3;
+            border-radius: 2rem;
+            padding: 0.4rem 1rem;
+            transition: all 0.2s;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            border: 1px solid transparent;
+        }
+
+        .filter-chip input {
+            display: none;
+        }
+
+        .filter-chip span {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-chip:has(input:checked) {
+            background: #2b7a4b;
+            color: white;
+            border-color: #2b7a4b;
+            box-shadow: 0 2px 8px rgba(43,122,75,0.2);
+        }
+
+        .filter-chip:has(input:checked) i {
+            color: white;
+        }
+
+        .filter-group {
+            margin-bottom: 1.2rem;
+            border-bottom: 1px solid #e2ede5;
+            padding-bottom: 0.8rem;
+        }
+
+        .filter-group-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #2b7a4b;
+            margin-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-group-title i {
+            font-size: 0.8rem;
+        }
+
+        .filter-badge {
+            background: #e9ecef;
+            border-radius: 1rem;
+            padding: 0.1rem 0.5rem;
+            font-size: 0.6rem;
+            font-weight: 600;
+            color: #2c5a3e;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .select-all-btn, .deselect-all-btn {
+            background: none;
+            border: 1px solid #cad5e0;
+            padding: 0.2rem 0.6rem;
+            border-radius: 1rem;
+            font-size: 0.65rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #5e7c66;
+        }
+
+        .select-all-btn:hover, .deselect-all-btn:hover {
+            background: #2b7a4b;
+            color: white;
+            border-color: #2b7a4b;
+        }
+
+        .results-panel {
+            min-height: 500px;
+        }
+
+        .empty-state {
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 2rem;
+            padding: 3rem 2rem;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.7);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            color: #6c9e7a;
+            margin-bottom: 1rem;
+        }
+
+        .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .quick-action {
+            background: white;
+            border: none;
+            padding: 0.7rem 1.3rem;
+            border-radius: 3rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #1e5a3b;
+        }
+
+        .quick-action:hover {
+            background: #e9f3ec;
+            transform: translateY(-2px);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .results-header {
+            background: white;
+            border-radius: 1.5rem 1.5rem 0 0;
+            padding: 1rem 1.5rem;
+            border-bottom: 2px solid #e2ede5;
+        }
+
+        .results-title {
+            font-weight: 700;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .results-meta {
+            font-size: 0.8rem;
+            color: #5e7c66;
+            margin-top: 0.3rem;
+        }
+
+        #resultContent {
+            background: rgba(255,255,255,0.6);
+            backdrop-filter: blur(8px);
+            border-radius: 0 0 1.5rem 1.5rem;
+            padding: 1.2rem;
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+            background: white;
+            padding: 20px;
+            border-radius: 1.2rem;
+            border: 1px solid #e2ede5;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2b7a4b;
+            line-height: 1;
+        }
+
+        .category-section {
+            margin-bottom: 2rem;
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .category-header h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #1e3a2f;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .category-badge {
+            background: #2b7a4b;
+            color: white;
+            padding: 0.2rem 0.9rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .subcategory-section {
+            margin-top: 1.2rem;
+            margin-bottom: 1.5rem;
+            border-left: 3px solid #2b7a4b;
+            padding-left: 1rem;
+        }
+
+        .subcategory-header {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .subcategory-header h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #2b7a4b;
+        }
+
+        .subcategory-badge {
+            background: #e9ecef;
+            padding: 0.15rem 0.6rem;
+            border-radius: 1rem;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #2c5a3e;
+        }
+
+        .indicators-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .indicator-card {
+            background: white;
+            border-radius: 1.2rem;
+            padding: 1.2rem;
+            transition: all 0.2s;
+            border: 1px solid #e2ede5;
+        }
+
+        .indicator-card:hover {
+            border-color: #2b7a4b;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+        }
+
+        .indicator-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .indicator-name {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #1e3a2f;
+        }
+
+        .indicator-limit {
+            background: #ffd966;
+            color: #1e5a3b;
+            padding: 0.2rem 0.8rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            font-family: monospace;
+        }
+
+        .indicator-category {
+            display: inline-block;
+            padding: 0.2rem 0.8rem;
+            border-radius: 2rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .pesticide-info {
+            background: #f8faf8;
+            border-radius: 12px;
+            padding: 8px 14px;
+            margin: 10px 0;
+            font-size: 0.75rem;
+            border: 1px solid #e2ede5;
+        }
+
+        .pesticide-info-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .pesticide-info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pesticide-info-item i {
+            width: 18px;
+            color: #2b7a4b;
+        }
+
+        .pesticide-info-item strong {
+            color: #1e3a2f;
+        }
+
+        .pesticide-info-item span {
+            color: #5e7c66;
+        }
+
+        .category-toxic { background: #fee2e2; color: #991b1b; }
+        .category-mycotoxin { background: #fef3c7; color: #92400e; }
+        .category-pesticide { background: #dcfce7; color: #166534; }
+        .category-radionuclide { background: #dbeafe; color: #1e40af; }
+        .category-other { background: #f3e8ff; color: #6b21a8; }
+
+        .methodologies-list {
+            margin-top: 0.8rem;
+        }
+
+        .methodologies-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #5e7c66;
+            margin-bottom: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .methodology-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 0.8rem;
+        }
+
+        .methodology-card {
+            background: #f8faf8;
+            border-radius: 1rem;
+            padding: 0.9rem 1rem;
+            transition: all 0.2s;
+            border: 1px solid #e2ede5;
+            border-left-width: 4px;
+        }
+
+        .methodology-card.applicable {
+            border-left-color: #2b7a4b;
+        }
+
+        .methodology-card.not-applicable {
+            border-left-color: #c93a3a;
+        }
+
+        .methodology-code {
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: #1e3a2f;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .methodology-name {
+            font-size: 0.8rem;
+            color: #5e7c66;
+            margin-bottom: 0.6rem;
+            line-height: 1.4;
+        }
+
+        .methodology-purpose {
+            display: inline-block;
+            padding: 0.15rem 0.7rem;
+            border-radius: 1rem;
+            font-size: 0.6rem;
+            font-weight: 600;
+            margin-bottom: 0.6rem;
+            text-transform: lowercase;
+        }
+
+        .purpose-food { background: #fef3c7; color: #92400e; }
+        .purpose-feed { background: #dcfce7; color: #166534; }
+        .purpose-both { background: #dbeafe; color: #1e40af; }
+
+        .methodology-applicability {
+            margin-bottom: 0.5rem;
+        }
+
+        .applicability-badge {
+            display: inline-block;
+            padding: 0.15rem 0.7rem;
+            border-radius: 1rem;
+            font-size: 0.6rem;
+            font-weight: 600;
+        }
+
+        .applicability-badge.applicable {
+            background: #2b7a4b;
+            color: white;
+        }
+
+        .applicability-badge.not-applicable {
+            background: #c93a3a;
+            color: white;
+        }
+
+        .methodology-reasons {
+            font-size: 0.7rem;
+            color: #6c8b6e;
+            border-top: 1px solid #e2ede5;
+            padding-top: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .methodology-reasons i {
+            margin-right: 0.3rem;
+            font-size: 0.65rem;
+        }
+
+        .note {
+            background: #f1f5f3;
+            border-left: 4px solid #3498db;
+            padding: 1rem 1.2rem;
+            border-radius: 1rem;
+            font-size: 0.85rem;
+            margin: 1rem 0;
+        }
+
+        .warning-note {
+            background: #fff8f0;
+            border-left-color: #e67e22;
+        }
+
+        .info-note {
+            background: #eef3fc;
+            border-left-color: #3498db;
+        }
+
+        footer {
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #4d6a5c;
+            padding: 1rem;
+        }
+
+        @media (max-width: 700px) {
+            body { padding: 0.6rem; }
+            .header-content { padding: 1rem; }
+            h1 { font-size: 1.4rem; }
+            .controls-panel { padding: 1rem; }
+            .controls-grid { grid-template-columns: 1fr; }
+            .methodology-cards { grid-template-columns: 1fr; }
+            .pesticide-info-row { flex-direction: column; gap: 8px; }
+            .filter-chip { font-size: 0.7rem; padding: 0.3rem 0.8rem; }
+        }
+		   .nav-bar {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            padding: 0.8rem 2rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 1rem;
+            border: 1px solid rgba(255,255,255,0.6);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+        }
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .nav-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-decoration: none;
+            transition: all 0.2s;
+            background: rgba(43,122,75,0.05);
+            color: #1e5a3b;
+            border: 1px solid transparent;
+            cursor: pointer;
+        }
+        .nav-link i {
+            font-size: 1.1rem;
+        }
+        .nav-link.active {
+            background: #2b7a4b;
+            color: white;
+            box-shadow: 0 4px 10px rgba(43,122,75,0.3);
+        }
+        .nav-link:not(.active):hover {
+            background: rgba(43,122,75,0.15);
+            border-color: #2b7a4b;
+            transform: translateY(-2px);
+        }
+        @media (max-width: 700px) {
+            .nav-bar { flex-direction: column; align-items: stretch; text-align: center; }
+            .nav-links { justify-content: center; }
+        }
+    </style>
+	<script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<div class="nav-bar">
+    <div class="nav-links">
+        <!-- Анализатор протоколов - остаётся на текущей странице -->
+        <a href="#" class="nav-link active" id="analyzerTab">
+            <i class="fas fa-file-alt"></i> Анализатор протоколов
+        </a>
+        
+        <!-- Проверка областей аккредитации - ведёт на внешний сайт -->
+        <a href="https://laboa.onrender.com/" target="_blank" rel="noopener noreferrer" class="nav-link" id="accreditationTab">
+            <i class="fas fa-check-circle"></i> 🔍 Проверка областей аккредитации
+        </a>
+    </div>
+</div>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <h1><i class="fas fa-seedling"></i> Анализатор протоколов</h1>
+                <p class="subtitle">Проверка методик испытаний по ТР ТС 015/2011 "О безопасности зерна"</p>
+                <div class="header-stats">
+                    <div class="header-stat"><span class="stat-number" id="statMethodologiesCount">0</span><span class="stat-label">Методик</span></div>
+                    <div class="header-stat"><span class="stat-number" id="statIndicatorsCount">0</span><span class="stat-label">Показателей</span></div>
+                    <div class="header-stat"><span class="stat-number" id="statCulturesCount">0</span><span class="stat-label">Культур</span></div>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="controls-panel glass-effect">
+                <div class="controls-header">
+                    <h2><i class="fas fa-sliders-h"></i> Параметры анализа</h2>
+                    <button class="reset-btn" id="resetFilters"><i class="fas fa-undo-alt"></i> Сбросить всё</button>
+                </div>
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <label><i class="fas fa-wheat-alt"></i> Культура</label>
+                        <select id="culture" class="modern-select">
+                            <option value="">-- Выберите культуру --</option>
+                            <optgroup label="🌾 Злаковые культуры">
+                                <option value="пшеница">Пшеница</option>
+                                <option value="рожь">Рожь</option>
+                                <option value="ячмень">Ячмень</option>
+                                <option value="овес">Овес</option>
+                                <option value="кукуруза">Кукуруза</option>
+                                <option value="просо">Просо</option>
+                                <option value="рис">Рис</option>
+                                <option value="гречиха">Гречиха</option>
+                                <option value="сорго">Сорго</option>
+                                <option value="тритикале">Тритикале</option>
+                            </optgroup>
+                            <optgroup label="🌻 Масличные культуры">
+                                <option value="подсолнечник">Подсолнечник</option>
+                                <option value="соя">Соя</option>
+                                <option value="рапс">Рапс</option>
+                                <option value="лен">Лен</option>
+                                <option value="арахис">Арахис</option>
+                                <option value="хлопчатник">Хлопчатник</option>
+                                <option value="горчица">Горчица</option>
+                                <option value="сафлор">Сафлор</option>
+                            </optgroup>
+                            <optgroup label="🫘 Зернобобовые культуры">
+                                <option value="горох">Горох</option>
+                                <option value="чечевица">Чечевица</option>
+                                <option value="фасоль">Фасоль</option>
+                                <option value="нут">Нут</option>
+                                <option value="бобы">Бобы кормовые</option>
+                                <option value="чина">Чина</option>
+                                <option value="вика">Вика</option>
+                                <option value="люпин">Люпин</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label><i class="fas fa-bullseye"></i> Цель использования</label>
+                        <select id="purpose" class="modern-select">
+                            <option value="">-- Выберите цель --</option>
+                            <option value="пищевые">🍞 Пищевые цели (Прил. 2, 3)</option>
+                            <option value="кормовые">🐄 Кормовые цели (Прил. 4, 5, 6)</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label><i class="fas fa-chart-line"></i> Режим анализа</label>
+                        <select id="analysisMode" class="modern-select">
+                            <option value="all">📊 Все методики</option>
+                            <option value="applicable">✅ Только применимые</option>
+                            <option value="non-applicable">❌ Только неприменимые</option>
+                            <option value="violations">⚠️ Выявление нарушений</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="search-section">
+                    <div class="search-box-wrapper">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" id="searchMethodology" class="search-box" placeholder="Поиск по ГОСТ, МУК, показателю..." autocomplete="off">
+                        <button class="clear-search" id="clearSearch"><i class="fas fa-times-circle"></i></button>
+                    </div>
+                </div>
+                
+                <!-- Фильтр категорий показателей -->
+                <div class="filters-section">
+                    <div class="filters-header">
+                        <span><i class="fas fa-filter"></i> Категории показателей:</span>
+                        <button class="toggle-filters" id="toggleFilters"><i class="fas fa-chevron-down"></i></button>
+                    </div>
+                    <div class="filters-grid" id="filtersGrid"></div>
+                </div>
+
+                <!-- Фильтры по пестицидам (только по химической группе и назначению) -->
+                <div class="filters-section" id="pesticideSubfilters" style="margin-top: 15px; display: none;">
+                    <div class="filters-header">
+                        <span><i class="fas fa-layer-group"></i> Фильтры по пестицидам:</span>
+                        <div class="filter-actions">
+                            <button class="select-all-btn" id="selectAllPesticides">✓ Выбрать все</button>
+                            <button class="deselect-all-btn" id="deselectAllPesticides">✗ Снять все</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Группа 1: По химической группе (подгруппа) -->
+                    <div class="filter-group">
+                        <div class="filter-group-title">
+                            <i class="fas fa-atom"></i> По химической группе
+                            <span class="filter-badge">подробная классификация</span>
+                        </div>
+                        <div class="filters-grid" id="pesticideChemicalFilters"></div>
+                    </div>
+                    
+                    <!-- Группа 2: По назначению (инсектициды, гербициды, фунгициды) -->
+                    <div class="filter-group">
+                        <div class="filter-group-title">
+                            <i class="fas fa-bug"></i> По назначению
+                            <span class="filter-badge">инсектициды, гербициды, фунгициды</span>
+                        </div>
+                        <div class="filters-grid" id="pesticidePurposeFilters"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="results-panel">
+                <div id="no-selection" class="empty-state">
+                    <div class="empty-state-icon"><i class="fas fa-wheat-alt"></i></div>
+                    <h3>Начните анализ соответствия</h3>
+                    <p>Выберите культуру и цель использования для проверки методик по ТР ТС 015/2011</p>
+                    <div class="quick-actions">
+                        <button class="quick-action" data-culture="пшеница" data-purpose="пищевые"><i class="fas fa-bread-slice"></i> Пшеница (пищ.)</button>
+                        <button class="quick-action" data-culture="кукуруза" data-purpose="кормовые"><i class="fas fa-corn"></i> Кукуруза (корм.)</button>
+                        <button class="quick-action" data-culture="подсолнечник" data-purpose="пищевые"><i class="fas fa-sun"></i> Подсолнечник (пищ.)</button>
+                    </div>
+                </div>
+                <div id="result" class="hidden">
+                    <div class="results-header">
+                        <div class="results-title" id="resultsTitle"></div>
+                        <div class="results-meta" id="resultsMeta"></div>
+                    </div>
+                    <div id="resultContent"></div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="footer-content">
+                <p><i class="fas fa-balance-scale"></i> На основе ТР ТС 015/2011 "О безопасности зерна"</p>
+                <p>Версия 3.3 | Фильтры по пестицидам: химическая группа и назначение</p>
+            </div>
+        </footer>
+    </div>
+
+    <script src="data-library.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Проверка загрузки данных
+            if (!window.indicators || !window.methodologiesDatabase) {
+                console.error("Библиотека данных не загружена!");
+                showError();
+                return;
+            }
+
+            // Получаем уникальные категории из данных
+            const allCategories = new Set();
+            for (const [name, indicator] of Object.entries(window.indicators)) {
+                if (indicator.category) {
+                    allCategories.add(indicator.category);
+                }
+            }
+            
+            const categoriesList = Array.from(allCategories).sort();
+            
+            // Маппинг категорий
+            const categoryDisplayNames = {};
+            for (const cat of categoriesList) {
+                const words = cat.split(' ');
+                const capitalized = words.map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+                categoryDisplayNames[cat] = capitalized;
+            }
+            
+            const categoryIcons = {
+                'токсичные': 'fa-flask',
+                'микотоксин': 'fa-biohazard',
+                'пестицид': 'fa-spray-can',
+                'радионуклид': 'fa-radiation',
+                'прочие': 'fa-microscope'
+            };
+            
+            function getCategoryIcon(category) {
+                const lowerCat = category.toLowerCase();
+                for (const [key, icon] of Object.entries(categoryIcons)) {
+                    if (lowerCat.includes(key)) {
+                        return icon;
+                    }
+                }
+                return 'fa-tag';
+            }
+            
+            // Функция для получения группы пестицида
+            function getPesticideGroupDisplay(group) {
+                if (!group) return '—';
+                const groupLower = group.toLowerCase();
+                if (groupLower.includes('инсектицид')) return 'Инсектициды';
+                if (groupLower.includes('гербицид')) return 'Гербициды';
+                if (groupLower.includes('фунгицид')) return 'Фунгициды';
+                if (groupLower.includes('акарицид')) return 'Акарициды';
+                return group;
+            }
+            
+            // Функция для получения информации о пестициде (упрощенная, без дублирования)
+            function getPesticideInfo(indicator) {
+                if (!indicator) return { group: '—', chemicalGroup: '—' };
+                
+                const group = getPesticideGroupDisplay(indicator.pesticideGroup);
+                const subgroup = indicator.pesticideSubgroup || '—';
+                
+                // Преобразуем подгруппу в читаемый вид
+                let chemicalGroup = subgroup;
+                const groupMap = {
+                    'хлорорганические': 'Хлорорганические',
+                    'фосфорорганические': 'Фосфорорганические',
+                    'пиретроиды': 'Пиретроиды',
+                    'ртутьорганические': 'Ртутьорганические',
+                    'арилоксиалканкарбоновые_кислоты': 'Арилоксиалканкарбоновые кислоты',
+                    'триазины': 'Триазины',
+                    'сульфонилмочевины': 'Сульфонилмочевины',
+                    'карбаматы': 'Карбаматы',
+                    'неоникотиноиды': 'Неоникотиноиды',
+                    'авермектины': 'Авермектины',
+                    'триазолы': 'Триазолы',
+                    'стробилурины': 'Стробилурины',
+                    'дитиокарбаматы': 'Дитиокарбаматы'
+                };
+                
+                for (const [key, value] of Object.entries(groupMap)) {
+                    if (subgroup.toLowerCase().includes(key)) {
+                        chemicalGroup = value;
+                        break;
+                    }
+                }
+                
+                return { group, chemicalGroup };
+            }
+            
+            // Получаем уникальные химические группы пестицидов
+            function getPesticideChemicalGroups() {
+                const groups = new Set();
+                for (const [name, indicator] of Object.entries(window.indicators)) {
+                    if (indicator.category === 'пестициды' && indicator.pesticideSubgroup) {
+                        let group = indicator.pesticideSubgroup;
+                        const groupMap = {
+                            'хлорорганические': 'Хлорорганические',
+                            'фосфорорганические': 'Фосфорорганические',
+                            'пиретроиды': 'Пиретроиды',
+                            'ртутьорганические': 'Ртутьорганические',
+                            'арилоксиалканкарбоновые_кислоты': 'Гербициды (арилоксиалканкарбоновые)',
+                            'триазины': 'Триазины',
+                            'сульфонилмочевины': 'Сульфонилмочевины',
+                            'карбаматы': 'Карбаматы',
+                            'неоникотиноиды': 'Неоникотиноиды',
+                            'авермектины': 'Авермектины',
+                            'триазолы': 'Триазолы',
+                            'стробилурины': 'Стробилурины'
+                        };
+                        for (const [key, value] of Object.entries(groupMap)) {
+                            if (indicator.pesticideSubgroup.toLowerCase().includes(key)) {
+                                groups.add(value);
+                                break;
+                            }
+                        }
+                        if (!groups.has(indicator.pesticideSubgroup)) {
+                            groups.add(indicator.pesticideSubgroup.charAt(0).toUpperCase() + indicator.pesticideSubgroup.slice(1));
+                        }
+                    }
+                }
+                return Array.from(groups).sort();
+            }
+            
+            // Получаем уникальные назначения пестицидов
+            function getPesticidePurposes() {
+                const purposes = new Set();
+                for (const [name, indicator] of Object.entries(window.indicators)) {
+                    if (indicator.category === 'пестициды' && indicator.pesticideGroup) {
+                        const group = getPesticideGroupDisplay(indicator.pesticideGroup);
+                        if (group !== '—') purposes.add(group);
+                    }
+                }
+                return Array.from(purposes).sort();
+            }
+            
+            let pesticideChemicalGroups = getPesticideChemicalGroups();
+            let pesticidePurposes = getPesticidePurposes();
+            
+            // Создание фильтров категорий
+            function createCategoryFilters() {
+                const filtersContainer = document.getElementById('filtersGrid');
+                if (!filtersContainer) return;
+                filtersContainer.innerHTML = '';
+                for (const category of categoriesList) {
+                    const displayName = categoryDisplayNames[category];
+                    const iconClass = getCategoryIcon(category);
+                    const filterId = `filter_${category.replace(/\s+/g, '_')}`;
+                    const filterHtml = `
+                        <label class="filter-chip">
+                            <input type="checkbox" id="${filterId}" checked data-category="${category}">
+                            <span><i class="fas ${iconClass}"></i> ${displayName}</span>
+                        </label>
+                    `;
+                    filtersContainer.insertAdjacentHTML('beforeend', filterHtml);
+                }
+            }
+            
+            // Создание фильтров по химической группе пестицидов
+            function createPesticideChemicalFilters() {
+                const container = document.getElementById('pesticideChemicalFilters');
+                if (!container) return;
+                container.innerHTML = '';
+                
+                const iconMap = {
+                    'Хлорорганические': 'fa-atom',
+                    'Фосфорорганические': 'fa-biohazard',
+                    'Пиретроиды': 'fa-bug',
+                    'Ртутьорганические': 'fa-skull',
+                    'Гербициды (арилоксиалканкарбоновые)': 'fa-leaf',
+                    'Триазины': 'fa-cube',
+                    'Сульфонилмочевины': 'fa-cube',
+                    'Карбаматы': 'fa-flask',
+                    'Неоникотиноиды': 'fa-bolt',
+                    'Авермектины': 'fa-bacteria',
+                    'Триазолы': 'fa-spray-can',
+                    'Стробилурины': 'fa-spray-can'
+                };
+                
+                for (const chem of pesticideChemicalGroups) {
+                    const iconClass = iconMap[chem] || 'fa-flask';
+                    const filterId = `pest_chem_${chem.replace(/\s+/g, '_').replace(/[()]/g, '')}`;
+                    const filterHtml = `
+                        <label class="filter-chip">
+                            <input type="checkbox" id="${filterId}" checked data-pest-filter="chemical" data-pest-value="${chem}">
+                            <span><i class="fas ${iconClass}"></i> ${chem}</span>
+                        </label>
+                    `;
+                    container.insertAdjacentHTML('beforeend', filterHtml);
+                }
+            }
+            
+            // Создание фильтров по назначению пестицидов
+            function createPesticidePurposeFilters() {
+                const container = document.getElementById('pesticidePurposeFilters');
+                if (!container) return;
+                container.innerHTML = '';
+                
+                const iconMap = {
+                    'Инсектициды': 'fa-bug',
+                    'Гербициды': 'fa-leaf',
+                    'Фунгициды': 'fa-spray-can',
+                    'Акарициды': 'fa-spider'
+                };
+                
+                for (const purp of pesticidePurposes) {
+                    const iconClass = iconMap[purp] || 'fa-tag';
+                    const filterId = `pest_purpose_${purp.replace(/\s+/g, '_')}`;
+                    const filterHtml = `
+                        <label class="filter-chip">
+                            <input type="checkbox" id="${filterId}" checked data-pest-filter="purpose" data-pest-value="${purp}">
+                            <span><i class="fas ${iconClass}"></i> ${purp}</span>
+                        </label>
+                    `;
+                    container.insertAdjacentHTML('beforeend', filterHtml);
+                }
+            }
+            
+            const elements = {
+                culture: document.getElementById('culture'),
+                purpose: document.getElementById('purpose'),
+                analysisMode: document.getElementById('analysisMode'),
+                searchBox: document.getElementById('searchMethodology'),
+                clearSearch: document.getElementById('clearSearch'),
+                noSelection: document.getElementById('no-selection'),
+                result: document.getElementById('result'),
+                resultContent: document.getElementById('resultContent'),
+                resultsTitle: document.getElementById('resultsTitle'),
+                resultsMeta: document.getElementById('resultsMeta'),
+                resetFilters: document.getElementById('resetFilters'),
+                toggleFilters: document.getElementById('toggleFilters'),
+                filtersGrid: document.getElementById('filtersGrid'),
+                pesticideSubfilters: document.getElementById('pesticideSubfilters')
+            };
+            
+            createCategoryFilters();
+            createPesticideChemicalFilters();
+            createPesticidePurposeFilters();
+            
+            // Функция для получения активных фильтров пестицидов
+            function getActivePesticideFilters() {
+                const active = {
+                    chemical: new Set(),
+                    purpose: new Set()
+                };
+                
+                // Химические группы
+                for (const chem of pesticideChemicalGroups) {
+                    const filterId = `pest_chem_${chem.replace(/\s+/g, '_').replace(/[()]/g, '')}`;
+                    const filter = document.getElementById(filterId);
+                    if (filter && filter.checked) active.chemical.add(chem);
+                }
+                
+                // Назначение
+                for (const purp of pesticidePurposes) {
+                    const filterId = `pest_purpose_${purp.replace(/\s+/g, '_')}`;
+                    const filter = document.getElementById(filterId);
+                    if (filter && filter.checked) active.purpose.add(purp);
+                }
+                
+                return active;
+            }
+            
+            function getActiveCategories() {
+                const active = {};
+                for (const category of categoriesList) {
+                    const filterId = `filter_${category.replace(/\s+/g, '_')}`;
+                    const filter = document.getElementById(filterId);
+                    active[category] = filter ? filter.checked : true;
+                }
+                return active;
+            }
+            
+            function updateHeaderStats() {
+                if (window.cultureGroups) {
+                    document.getElementById('statCulturesCount').innerHTML = Object.keys(window.cultureGroups).length;
+                }
+                if (window.indicators) {
+                    document.getElementById('statIndicatorsCount').innerHTML = Object.keys(window.indicators).length;
+                }
+                if (window.methodologiesDatabase) {
+                    document.getElementById('statMethodologiesCount').innerHTML = window.methodologiesDatabase.length;
+                }
+            }
+            updateHeaderStats();
+            
+            function togglePesticideSubfilters() {
+                const activeCategories = getActiveCategories();
+                const pesticideActive = activeCategories['пестициды'];
+                if (elements.pesticideSubfilters) {
+                    elements.pesticideSubfilters.style.display = pesticideActive ? 'block' : 'none';
+                }
+            }
+            
+            // Кнопки выбора всех фильтров
+            const selectAllBtn = document.getElementById('selectAllPesticides');
+            const deselectAllBtn = document.getElementById('deselectAllPesticides');
+            
+            if (selectAllBtn) {
+                selectAllBtn.addEventListener('click', () => {
+                    document.querySelectorAll('#pesticideSubfilters input[type="checkbox"]').forEach(cb => {
+                        cb.checked = true;
+                    });
+                    updateResults();
+                });
+            }
+            
+            if (deselectAllBtn) {
+                deselectAllBtn.addEventListener('click', () => {
+                    document.querySelectorAll('#pesticideSubfilters input[type="checkbox"]').forEach(cb => {
+                        cb.checked = false;
+                    });
+                    updateResults();
+                });
+            }
+            
+            document.querySelectorAll('.quick-action').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    elements.culture.value = btn.dataset.culture;
+                    elements.purpose.value = btn.dataset.purpose;
+                    updateResults();
+                });
+            });
+            
+            if (elements.clearSearch) {
+                elements.clearSearch.addEventListener('click', () => {
+                    elements.searchBox.value = '';
+                    elements.clearSearch.style.display = 'none';
+                    updateResults();
+                });
+            }
+            
+            if (elements.resetFilters) {
+                elements.resetFilters.addEventListener('click', () => {
+                    elements.culture.value = '';
+                    elements.purpose.value = '';
+                    elements.analysisMode.value = 'all';
+                    elements.searchBox.value = '';
+                    elements.clearSearch.style.display = 'none';
+                    
+                    // Сброс категорий
+                    for (const category of categoriesList) {
+                        const filterId = `filter_${category.replace(/\s+/g, '_')}`;
+                        const filter = document.getElementById(filterId);
+                        if (filter) filter.checked = true;
+                    }
+                    
+                    // Сброс всех фильтров пестицидов
+                    document.querySelectorAll('#pesticideSubfilters input[type="checkbox"]').forEach(cb => {
+                        cb.checked = true;
+                    });
+                    
+                    togglePesticideSubfilters();
+                    updateResults();
+                });
+            }
+            
+            if (elements.toggleFilters && elements.filtersGrid) {
+                let filtersCollapsed = false;
+                elements.toggleFilters.addEventListener('click', () => {
+                    filtersCollapsed = !filtersCollapsed;
+                    elements.filtersGrid.classList.toggle('collapsed', filtersCollapsed);
+                    const icon = elements.toggleFilters.querySelector('i');
+                    if (icon) {
+                        icon.classList.toggle('fa-chevron-down', !filtersCollapsed);
+                        icon.classList.toggle('fa-chevron-up', filtersCollapsed);
+                    }
+                });
+            }
+            
+            function showError() {
+                const noSelection = document.getElementById('no-selection');
+                if (noSelection) {
+                    noSelection.innerHTML = `
+                        <div class="empty-state-icon"><i class="fas fa-exclamation-triangle" style="color: #c93a3a;"></i></div>
+                        <h3>Ошибка загрузки</h3>
+                        <p>Библиотека данных не загружена. Пожалуйста, обновите страницу.</p>
+                    `;
+                }
+            }
+            
+            function getCultureGroup(culture) {
+                if (!window.cultureGroups) return culture;
+                return window.cultureGroups[culture] || culture;
+            }
+            
+            function getLimit(indicator, culture, purpose, cultureGroup) {
+                const limits = purpose === 'пищевые' ? indicator.foodLimits : indicator.feedLimits;
+                if (limits.all) return limits.all;
+                if (limits[culture]) return limits[culture];
+                if (limits[cultureGroup]) return limits[cultureGroup];
+                if (limits.default) return limits.default;
+                return 'Не нормируется';
+            }
+            
+            function checkApplicability(method, indicatorName, culture, purpose, cultureGroup) {
+                let applicable = true;
+                let reasons = [];
+                
+                if (method.purpose === 'пищевые' && purpose === 'кормовые') {
+                    applicable = false;
+                    reasons.push('❌ Методика только для пищевых целей');
+                } else if (method.purpose === 'кормовые' && purpose === 'пищевые') {
+                    applicable = false;
+                    reasons.push('❌ Методика только для кормовых целей');
+                } else if (method.purpose === 'общий') {
+                    reasons.push('✓ Универсальная методика');
+                } else {
+                    reasons.push('✓ Цель использования соответствует');
+                }
+                
+                const indicatorMatch = method.indicators.some(ind => 
+                    ind === indicatorName || ind.toLowerCase() === indicatorName.toLowerCase()
+                );
+                
+                if (!indicatorMatch) {
+                    applicable = false;
+                    reasons.push('❌ Методика не предназначена для этого показателя');
+                } else {
+                    reasons.push('✓ Показатель соответствует');
+                }
+                
+                if (!method.applicableCultures.includes('all') && 
+                    !method.applicableCultures.includes(culture) && 
+                    !method.applicableCultures.includes(cultureGroup)) {
+                    applicable = false;
+                    reasons.push('❌ Культура не входит в область применения');
+                } else {
+                    reasons.push('✓ Культура входит в область применения');
+                }
+                
+                return { applicable, reasons };
+            }
+            
+            let searchTimeout;
+            function updateResults() {
+                if (searchTimeout) clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => performUpdate(), 300);
+            }
+            
+            function performUpdate() {
+                const culture = elements.culture?.value || '';
+                const purpose = elements.purpose?.value || '';
+                
+                if (!culture || !purpose) {
+                    elements.noSelection.classList.remove('hidden');
+                    elements.result.classList.add('hidden');
+                    return;
+                }
+                
+                elements.noSelection.classList.add('hidden');
+                elements.result.classList.remove('hidden');
+                
+                const cultureGroup = getCultureGroup(culture);
+                const analysisMode = elements.analysisMode?.value || 'all';
+                const searchTerm = elements.searchBox?.value.toLowerCase().trim() || '';
+                
+                if (elements.clearSearch) {
+                    elements.clearSearch.style.display = searchTerm ? 'block' : 'none';
+                }
+                
+                const activeCategories = getActiveCategories();
+                const activePesticideFilters = getActivePesticideFilters();
+                
+                let indicatorsData = [];
+                let stats = { total: 0, applicable: 0, nonApplicable: 0 };
+                
+                for (const [name, indicator] of Object.entries(window.indicators)) {
+                    if (!activeCategories[indicator.category]) continue;
+                    
+                    const limit = getLimit(indicator, culture, purpose, cultureGroup);
+                    if (limit === 'Не нормируется') continue;
+                    
+                    // Проверка фильтров пестицидов
+                    if (indicator.category === 'пестициды') {
+                        const info = getPesticideInfo(indicator);
+                        
+                        // Проверка по химической группе (сопоставляем подгруппу с выбранными фильтрами)
+                        let chemicalMatch = true;
+                        if (activePesticideFilters.chemical.size > 0) {
+                            chemicalMatch = false;
+                            for (const filterChem of activePesticideFilters.chemical) {
+                                if (indicator.pesticideSubgroup && 
+                                    (indicator.pesticideSubgroup.toLowerCase().includes(filterChem.toLowerCase()) ||
+                                     filterChem.toLowerCase().includes(indicator.pesticideSubgroup.toLowerCase()))) {
+                                    chemicalMatch = true;
+                                    break;
+                                }
+                            }
+                        }
+                        if (!chemicalMatch) continue;
+                        
+                        // Проверка по назначению
+                        if (activePesticideFilters.purpose.size > 0 && !activePesticideFilters.purpose.has(info.group)) continue;
+                    }
+                    
+                    const methodologies = [];
+                    
+                    for (const method of window.methodologiesDatabase) {
+                        const indicatorMatch = method.indicators.some(ind => 
+                            ind === name || ind.toLowerCase() === name.toLowerCase()
+                        );
+                        if (!indicatorMatch) continue;
+                        
+                        const applicability = checkApplicability(method, name, culture, purpose, cultureGroup);
+                        
+                        if (searchTerm) {
+                            const searchFields = [
+                                method.code, method.name, indicator.displayName, method.notes || '', name
+                            ].join(' ').toLowerCase();
+                            if (!searchFields.includes(searchTerm)) continue;
+                        }
+                        
+                        if (analysisMode === 'applicable' && !applicability.applicable) continue;
+                        if (analysisMode === 'non-applicable' && applicability.applicable) continue;
+                        
+                        methodologies.push({ ...method, applicability });
+                        stats.total++;
+                        if (applicability.applicable) stats.applicable++;
+                        else stats.nonApplicable++;
+                    }
+                    
+                    if (methodologies.length > 0 || analysisMode === 'violations') {
+                        indicatorsData.push({
+                            name, displayName: indicator.displayName, category: indicator.category,
+                            limit, methodologies, pesticideGroup: indicator.pesticideGroup,
+                            pesticideSubgroup: indicator.pesticideSubgroup
+                        });
+                    }
+                }
+                
+                // Группировка
+                const grouped = {};
+                for (const item of indicatorsData) {
+                    if (!grouped[item.category]) grouped[item.category] = {};
+                    if (item.category === 'пестициды') {
+                        const info = getPesticideInfo(item);
+                        // Группируем по химической группе для отображения
+                        let subcategory = info.chemicalGroup;
+                        if (subcategory === '—') subcategory = info.group;
+                        if (subcategory === '—') subcategory = 'Прочие пестициды';
+                        if (!grouped[item.category][subcategory]) grouped[item.category][subcategory] = [];
+                        grouped[item.category][subcategory].push(item);
+                    } else {
+                        if (!grouped[item.category]['all']) grouped[item.category]['all'] = [];
+                        grouped[item.category]['all'].push(item);
+                    }
+                }
+                
+                const cultureName = culture.charAt(0).toUpperCase() + culture.slice(1);
+                const purposeText = purpose === 'пищевые' ? '🍞 Пищевые цели' : '🐄 Кормовые цели';
+                elements.resultsTitle.innerHTML = `<i class="fas fa-chart-bar"></i> ${cultureName} - ${purposeText}`;
+                elements.resultsMeta.innerHTML = `<i class="fas fa-chart-line"></i> Найдено: ${indicatorsData.length} показателей, ${stats.total} методик`;
+                
+                let html = `
+                    <div class="summary-stats">
+                        <div class="stat-item"><div class="stat-value">${indicatorsData.length}</div><div class="stat-label">Показателей</div></div>
+                        <div class="stat-item"><div class="stat-value">${stats.total}</div><div class="stat-label">Всего методик</div></div>
+                        <div class="stat-item"><div class="stat-value" style="color: #2b7a4b;">${stats.applicable}</div><div class="stat-label">Применимые</div></div>
+                        <div class="stat-item"><div class="stat-value" style="color: #c93a3a;">${stats.nonApplicable}</div><div class="stat-label">Неприменимые</div></div>
+                    </div>
+                `;
+                
+                function escapeHtml(text) {
+                    if (!text) return '';
+                    const div = document.createElement('div');
+                    div.textContent = text;
+                    return div.innerHTML;
+                }
+                
+                function getCategoryClass(category) {
+                    const lowerCat = category.toLowerCase();
+                    if (lowerCat.includes('токсич')) return 'category-toxic';
+                    if (lowerCat.includes('микотоксин')) return 'category-mycotoxin';
+                    if (lowerCat.includes('пестицид')) return 'category-pesticide';
+                    if (lowerCat.includes('радионуклид')) return 'category-radionuclide';
+                    return 'category-other';
+                }
+                
+                // Рендер показателей (упрощенный вывод информации о пестицидах)
+                function renderIndicators(items) {
+                    let sectionHtml = '';
+                    for (const item of items) {
+                        const categoryClass = getCategoryClass(item.category);
+                        const displayCategory = categoryDisplayNames[item.category] || item.category;
+                        
+                        // Упрощенная информация о пестициде - только группа и подгруппа
+                        let pesticideInfoHtml = '';
+                        if (item.category === 'пестициды') {
+                            const info = getPesticideInfo(item);
+                            pesticideInfoHtml = `
+                                <div class="pesticide-info">
+                                    <div class="pesticide-info-row">
+                                        <div class="pesticide-info-item">
+                                            <i class="fas fa-tag"></i>
+                                            <strong>Группа:</strong>
+                                            <span>${escapeHtml(info.group)}</span>
+                                        </div>
+                                        <div class="pesticide-info-item">
+                                            <i class="fas fa-layer-group"></i>
+                                            <strong>Химическая группа:</strong>
+                                            <span>${escapeHtml(info.chemicalGroup)}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                        
+                        sectionHtml += `
+                            <div class="indicator-card">
+                                <div class="indicator-header">
+                                    <span class="indicator-name">${escapeHtml(item.displayName)}</span>
+                                    <span class="indicator-limit">${escapeHtml(item.limit)}</span>
+                                </div>
+                                <span class="indicator-category ${categoryClass}">${escapeHtml(displayCategory)}</span>
+                                ${pesticideInfoHtml}
+                        `;
+                        
+                        if (item.methodologies.length > 0) {
+                            sectionHtml += `<div class="methodologies-list">
+                                <div class="methodologies-title">Методики испытаний:</div>
+                                <div class="methodology-cards">`;
+                            
+                            for (const method of item.methodologies) {
+                                const purposeClass = method.purpose === 'пищевые' ? 'purpose-food' : 
+                                                    method.purpose === 'кормовые' ? 'purpose-feed' : 'purpose-both';
+                                const purposeText = method.purpose === 'пищевые' ? 'пищевые' : 
+                                                   method.purpose === 'кормовые' ? 'кормовые' : 'общие';
+                                
+                                sectionHtml += `
+                                    <div class="methodology-card ${method.applicability.applicable ? 'applicable' : 'not-applicable'}">
+                                        <div class="methodology-code"><i class="fas fa-book"></i> ${escapeHtml(method.code)}</div>
+                                        <div class="methodology-name">${escapeHtml(method.name)}</div>
+                                        <span class="methodology-purpose ${purposeClass}">${purposeText}</span>
+                                        <div class="methodology-applicability">
+                                            <span class="applicability-badge ${method.applicability.applicable ? 'applicable' : 'not-applicable'}">
+                                                ${method.applicability.applicable ? '✓ Применима' : '✗ Неприменима'}
+                                            </span>
+                                        </div>
+                                        <div class="methodology-reasons">
+                                            ${method.applicability.reasons.map(r => `<i class="fas ${r.includes('✓') ? 'fa-check' : 'fa-times'}"></i> ${escapeHtml(r)}`).join('<br>')}
+                                        </div>
+                                    </div>
+                                `;
+                            }
+                            sectionHtml += `</div></div>`;
+                        } else if (analysisMode !== 'violations') {
+                            sectionHtml += `<div class="methodologies-list">
+                                <div class="methodologies-title">Методики не найдены</div>
+                                <div class="note"><i class="fas fa-info-circle"></i> Для данного показателя нет подходящих методик</div>
+                            </div>`;
+                        }
+                        sectionHtml += `</div>`;
+                    }
+                    return sectionHtml;
+                }
+                
+                // Вывод результатов по категориям
+                const categoryOrder = categoriesList;
+                
+                for (const category of categoryOrder) {
+                    const subcategories = grouped[category];
+                    if (!subcategories || Object.keys(subcategories).length === 0) continue;
+                    
+                    const displayCategory = categoryDisplayNames[category] || category;
+                    const iconClass = getCategoryIcon(category);
+                    
+                    html += `
+                        <div class="category-section">
+                            <div class="category-header">
+                                <h3><i class="fas ${iconClass}"></i> ${displayCategory}</h3>
+                                <span class="category-badge">${Object.values(subcategories).flat().length} показателей</span>
+                            </div>
+                    `;
+                    
+                    if (category === 'пестициды') {
+                        // Сортируем подкатегории для стабильного отображения
+                        const subcategoryNames = Object.keys(subcategories).sort();
+                        for (const subName of subcategoryNames) {
+                            const subIconClass = {
+                                'Хлорорганические': 'fa-atom',
+                                'Фосфорорганические': 'fa-biohazard',
+                                'Пиретроиды': 'fa-bug',
+                                'Ртутьорганические': 'fa-skull',
+                                'Гербициды (арилоксиалканкарбоновые)': 'fa-leaf',
+                                'Триазины': 'fa-cube',
+                                'Сульфонилмочевины': 'fa-cube',
+                                'Карбаматы': 'fa-flask',
+                                'Неоникотиноиды': 'fa-bolt',
+                                'Авермектины': 'fa-bacteria',
+                                'Триазолы': 'fa-spray-can',
+                                'Стробилурины': 'fa-spray-can',
+                                'Инсектициды': 'fa-bug',
+                                'Гербициды': 'fa-leaf',
+                                'Фунгициды': 'fa-spray-can',
+                                'Прочие пестициды': 'fa-question'
+                            }[subName] || 'fa-layer-group';
+                            
+                            html += `
+                                <div class="subcategory-section">
+                                    <div class="subcategory-header">
+                                        <h4><i class="fas ${subIconClass}"></i> ${subName}</h4>
+                                        <span class="subcategory-badge">${subcategories[subName].length}</span>
+                                    </div>
+                                    <div class="indicators-grid">${renderIndicators(subcategories[subName])}</div>
+                                </div>
+                            `;
+                        }
+                    } else {
+                        html += `<div class="indicators-grid">${renderIndicators(subcategories['all'] || [])}</div>`;
+                    }
+                    html += `</div>`;
+                }
+                
+                if (indicatorsData.length === 0) {
+                    html = `<div class="empty-state"><div class="empty-state-icon"><i class="fas fa-search"></i></div><h3>Ничего не найдено</h3><p>Попробуйте изменить параметры поиска или фильтры</p></div>`;
+                }
+                
+                if (analysisMode === 'violations') {
+                    html += `<div class="note warning-note"><i class="fas fa-exclamation-triangle"></i><strong>Типичные нарушения в протоколах:</strong><ul style="margin-top: 10px; margin-left: 20px;"><li>Использование кормовых методик для пищевой продукции</li><li>Использование пищевых методик для кормовой продукции</li><li>Применение методик не по назначению культуры</li><li>Отсутствие в протоколе обязательных методик</li></ul></div>`;
+                }
+                
+                html += `<div class="note info-note"><i class="fas fa-info-circle"></i><strong>Как использовать анализатор:</strong><br>1. Выберите культуру и цель использования из протокола<br>2. Проверьте, указана ли в протоколе одна из <strong>применимых</strong> методик<br>3. Если указана <strong>неприменимая</strong> методика - это нарушение<br>4. Обратите внимание на вспомогательные методики (отбор проб, примеси)</div>`;
+                
+                elements.resultContent.innerHTML = html;
+            }
+            
+            elements.culture?.addEventListener('change', updateResults);
+            elements.purpose?.addEventListener('change', updateResults);
+            elements.analysisMode?.addEventListener('change', updateResults);
+            elements.searchBox?.addEventListener('input', updateResults);
+            
+            document.addEventListener('change', function(e) {
+                if (e.target && e.target.type === 'checkbox') {
+                    if (e.target.id && e.target.id.startsWith('filter_')) {
+                        togglePesticideSubfilters();
+                        updateResults();
+                    } else if (e.target.id && (e.target.id.startsWith('pest_chem') || e.target.id.startsWith('pest_purpose'))) {
+                        updateResults();
+                    }
+                }
+            });
+            
+            togglePesticideSubfilters();
+            console.log("Анализатор загружен (версия 3.3)");
+            console.log("Найденные категории:", categoriesList);
+            console.log("Химические группы пестицидов:", pesticideChemicalGroups);
+            console.log("Назначения пестицидов:", pesticidePurposes);
+            updateResults();
+        });
+		// Небольшой скрипт для подсветки активной вкладки
+    // Для страницы анализатора - подсвечиваем первую вкладку
+    // Для внешней ссылки подсветка не нужна, так как произойдёт переход
+    
+    // Если нужно, чтобы при клике на "Анализатор протоколов" страница не уходила вверх
+    document.getElementById('analyzerTab')?.addEventListener('click', function(e) {
+        e.preventDefault();
+        // Здесь можно добавить скролл к нужному месту или просто оставить текущую страницу
+        // Убираем активный класс со всех и добавляем на текущую
+        document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+        this.classList.add('active');
+        // Можно также добавить якорь для прокрутки к началу контента
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    </script>
+</body>
+</html>
